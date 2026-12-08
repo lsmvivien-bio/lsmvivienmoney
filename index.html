@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1118">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="美股學堂">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>美股起步學堂</title>
+<meta name="claude:search" content="繁體中文美股投資學習平臺，從零開始學股票。有學習地圖、每課文字講解、互動K綫圖解、小測驗、不用真錢的模擬交易練習、持倉復盤、交易日記、下單前檢查清單和術語字典。專業金融終端機風格：深色底、升綠跌紅、等寬數字，可切換淺色，進度自動保存。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 專業、冷靜，像交易員的工作台
+   IDEA: 金融終端機：深色面板、細綫分隔、等寬數字、琥珀色標記
+   PICTURE: 學習地圖頂部是一張實時感的K綫面板；課文圖解都是終端機式圖表
+   COLOUR and TYPE: 近黑底、青藍主色、琥珀點綴；升綠跌紅；Noto Sans TC + IBM Plex Mono 數字
+   LAYOUT: 頂部藍色橫帶與分頁，內容單欄居中，卡片圓角，手機優先 */
+:root{color-scheme:dark;
+--bg:light-dark(#f4f6f8,#07090d);--soft:light-dark(#e9edf2,#0f141b);--soft2:light-dark(#fff6e3,#1a1508);
+--ink:light-dark(#0d141c,#dbe3ec);--mute:light-dark(#536273,#7f8c9b);--line:light-dark(#d2d9e1,#1e2833);
+--pri:light-dark(#0a6fd6,#3fb6ff);--band:light-dark(#0d141c,#0c1118);--acc:light-dark(#c77700,#ffb020);
+--up:light-dark(#0a8f4e,#22d07f);--dn:light-dark(#d32f3c,#ff4d5e);--card:light-dark(#ffffff,#0c1118);--sh:none}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(30px,5vw,46px);font-weight:900}h2{font-size:clamp(22px,3vw,28px);font-weight:900}h3{font-size:18px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--band);color:#fff;border-bottom:1px solid var(--line);padding:14px max(5vw,16px) 0}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.brand b{font-size:20px;font-weight:900;letter-spacing:.02em}.brand b:before{content:"";display:inline-block;width:10px;height:10px;background:#ffb020;margin-right:10px;vertical-align:1px}
+.tog{background:transparent;border:1px solid #2a3644;color:#dbe3ec;border-radius:6px;padding:6px 14px;min-height:40px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+nav a{flex:none;color:#9fb0c2;text-decoration:none;padding:10px 14px;font-weight:500;border-bottom:2px solid transparent}
+nav a.on{color:#ffb020;border-bottom-color:#ffb020;font-weight:700}
+main{max-width:980px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 60px}
+.warn{background:var(--soft2);border-radius:6px;padding:10px 14px;font-size:14px;color:var(--mute);margin-bottom:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:clamp(16px,3vw,26px);box-shadow:var(--sh);margin-bottom:18px}
+.soft{background:var(--soft);border-radius:8px;padding:16px 18px;margin:14px 0}
+.mute{color:var(--mute)}.small{font-size:14px}
+.btn{border:0;background:var(--pri);color:#04121c;border-radius:6px;padding:10px 18px;min-height:44px;font-weight:700}
+.btn.g{background:var(--soft);color:var(--ink)}.btn.up{background:var(--up);color:#03140b}.btn.dn{background:var(--dn);color:#fff}
+.btn.g{border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fig{position:relative;min-height:320px;background:var(--soft);border-radius:6px;margin:12px 0;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.s{min-height:230px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:26px}
+.ring{font-size:15px;color:var(--mute)}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--up);border-radius:99px}
+.stage{position:relative;padding-left:38px;margin-bottom:22px}
+.stage:before{content:"";position:absolute;left:13px;top:34px;bottom:-26px;width:3px;background:var(--line)}
+.stage:last-child:before{display:none}
+.dot{position:absolute;left:0;top:2px;width:30px;height:30px;border-radius:4px;background:var(--acc);color:#07090d;display:grid;place-items:center;font-weight:900;font-size:14px}
+.stage.soon .dot{background:var(--line);color:var(--mute)}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.les{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:6px;padding:12px 14px;background:var(--card)}
+.les:hover{border-color:var(--pri)}.les.lock{opacity:.55;pointer-events:none}
+.les .st{font-size:13px;color:var(--mute)}.les.done .st{color:var(--up);font-weight:700}
+.tag{display:inline-block;font-size:12.5px;border-radius:4px;padding:1px 8px;border:1px solid var(--line);background:var(--soft);color:var(--pri);margin-right:4px}
+.t{color:var(--pri);border-bottom:1.5px dashed var(--pri);cursor:help;font-weight:500}
+.q{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.opt{display:block;width:100%;text-align:start;border:1.5px solid var(--line);background:var(--card);border-radius:6px;padding:10px 14px;margin:6px 0;min-height:44px}
+.opt.ok{border-color:var(--up);background:color-mix(in srgb,var(--up) 12%,var(--card))}
+.opt.no{border-color:var(--dn);background:color-mix(in srgb,var(--dn) 10%,var(--card))}
+.why{font-size:15px;padding:8px 12px;border-radius:5px;background:var(--soft);margin-top:4px}
+.keys{background:var(--soft2);border-radius:8px;padding:16px 20px}
+.keys li{margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap;font-family:"IBM Plex Mono",monospace;font-size:.95em}
+.fig svg text{font-family:"IBM Plex Mono","Noto Sans TC",monospace}
+th{color:var(--mute);font-weight:500;font-size:.92em}
+td input,td select{background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:6px 8px;min-height:40px;font-family:"IBM Plex Mono",monospace}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label.f{display:block;font-size:14px;color:var(--mute)}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1.5px solid var(--line);border-radius:5px;background:var(--card);min-height:44px}
+input[type=range]{width:100%;accent-color:var(--pri)}
+.stat{font-size:clamp(22px,3.6vw,30px);font-weight:600;line-height:1.15;font-family:"IBM Plex Mono",monospace}
+.pos{color:var(--up)}.neg{color:var(--dn)}
+.pop{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 40px #0004;padding:16px 18px;z-index:9;display:none}
+.pop.on{display:block}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--pri)}
+.pill{display:inline-flex;gap:4px;background:var(--soft);border-radius:99px;padding:4px}
+.pill button{border:0;background:none;border-radius:99px;padding:6px 14px;min-height:36px}
+.pill button.on{background:var(--pri);color:#04121c}
+.scroll{overflow-x:auto}
+.foot{font-size:13.5px;color:var(--mute);border-top:1px solid var(--line);margin-top:30px;padding-top:14px}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.les,.opt,.btn{transition:transform .15s,border-color .15s}.les:hover{transform:translateY(-2px)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><b>美股起步學堂</b><span class="row"><span id="sync" class="small" style="opacity:.8">進度保存在此裝置</span><button class="tog" id="theme">深色模式</button></span></div>
+ <nav id="nav">
+  <a href="#map">學習地圖</a><a href="#sim">模擬練習</a><a href="#holdings">我的持倉</a><a href="#journal">交易日記</a><a href="#check">下單前檢查</a><a href="#glossary">術語字典</a>
+ </nav>
+</header>
+<main id="app"><p>載入中…</p></main>
+<div class="pop" id="pop" role="dialog" aria-live="polite"></div>
+<script>
+{
+/* ---------- 工具 ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=2)=>Number.isFinite(n)?n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const money=n=>(n<0?'-$':'$')+fmt(Math.abs(n));
+const pct=n=>(n>0?'+':'')+fmt(n,1)+'%';
+const cls=n=>n>0?'pos':n<0?'neg':'';
+const T=(k,label)=>`<span class="t" data-t="${k}" tabindex="0" role="button">${label||k}</span>`;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* ---------- 儲存 ---------- */
+const KEY='msx-v1';
+const blank={done:{},holdings:[{tk:'TQQQ',name:'納指100 三倍做多',lev:3,qty:84,cost:60,px:''},{tk:'NVDA',name:'Nvidia',lev:1,qty:16,cost:160,px:''},{tk:'TSLL',name:'Direxion TSLA 兩倍做多',lev:2,qty:350,cost:14.8,px:''},{tk:'VOO',name:'標普500 ETF',lev:1,qty:2,cost:705,px:''}],journal:[],check:{}};
+let S;try{S=Object.assign(structuredClone(blank),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=structuredClone(blank)}
+let db=null,uid=null,col=null;
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const pending={};
+function save(part){saveLocal();if(!col)return;clearTimeout(pending[part]);pending[part]=setTimeout(()=>{
+ const doc=part==='journal'?null:col.doc(part);
+ if(doc)doc.set({v:JSON.stringify(S[part]),at:Date.now()}).catch(()=>{});
+},700)}
+function saveEntry(e,del){saveLocal();if(!col)return;const d=col.doc('j_'+e.id);(del?d.delete():d.set({v:JSON.stringify(e)})).catch(()=>{})}
+(async()=>{try{
+ const C=window.claude;if(!C||!C.use)return;
+ const [d,u]=await Promise.all([C.use('db'),C.use('user')]);if(!d||!u)return;
+ uid=await u.id();if(!uid)return;db=d;col=db.collection('data/users/'+uid);
+ const snap=await col.get();if(snap.metadata&&snap.metadata.fromCache)return;
+ const remote={journal:[]};snap.docs.forEach(x=>{const v=x.data();try{if(x.id.startsWith('j_'))remote.journal.push(JSON.parse(v.v));else remote[x.id]=JSON.parse(v.v)}catch(e){}});
+ if(remote.done)S.done=Object.assign({},remote.done,S.done);
+ if(remote.holdings)S.holdings=remote.holdings;
+ if(remote.check)S.check=remote.check;
+ const ids=new Set(S.journal.map(j=>j.id));remote.journal.forEach(j=>{if(!ids.has(j.id))S.journal.push(j)});
+ saveLocal();save('done');S.journal.forEach(j=>saveEntry(j));
+ $('#sync').textContent='進度已同步到你的帳戶';route();
+}catch(e){}})();
+
+/* ---------- 主題 ---------- */
+const root=document.documentElement;
+try{const t=localStorage.getItem('msx-theme');if(t)root.dataset.theme=t}catch(e){}
+const isDark=()=>root.dataset.theme!=='light';
+const syncThemeBtn=()=>$('#theme').textContent=isDark()?'淺色模式':'深色模式';
+$('#theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('msx-theme',root.dataset.theme)}catch(e){}syncThemeBtn();redrawAll()};
+syncThemeBtn();
+const css=v=>getComputedStyle(root).getPropertyValue(v).trim();
+
+/* ---------- 價格數據（練習用，按市場特性隨機生成，不是真實股價） ---------- */
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function gen(seed,phases,start=100){const r=rng(seed),z=()=>{let u=0;for(let i=0;i<6;i++)u+=r();return(u-3)/0.71};
+ const out=[];let p=start;for(const ph of phases){for(let i=0;i<ph.n;i++){
+  const o=p*(1+z()*ph.v*0.25),ret=ph.d+ph.v*z(),c=o*Math.exp(ret);
+  const h=Math.max(o,c)*(1+Math.abs(z())*ph.v*0.45),l=Math.min(o,c)*(1-Math.abs(z())*ph.v*0.45);
+  const vol=Math.round((ph.vm||1)*1e6*(0.7+r()*0.6)*(1+Math.abs(ret)/ph.v*0.5));
+  out.push({o,h,l,c,v:vol});p=c}}return out}
+const sma=(b,n)=>b.map((_,i)=>i<n-1?null:b.slice(i-n+1,i+1).reduce((a,x)=>a+x.c,0)/n);
+
+/* ---------- 圖表 ---------- */
+const figs=new Map();
+const ro=new ResizeObserver(es=>es.forEach(e=>{const f=figs.get(e.target);if(f)f()}));
+function fig(el,draw){const s=el.querySelector('svg');const f=()=>{if(!s.isConnected){figs.delete(el);ro.unobserve(el);return}draw(s,s.clientWidth,s.clientHeight)};figs.set(el,f);ro.observe(el);f();return f}
+function redrawAll(){figs.forEach(f=>f())}
+const MAC={10:'#f2a33a',20:'#2fa7c9',50:'#8a5cf6',200:'#e0559a'};
+function candles(s,W,H,bars,o={}){
+ const up=css('--up'),dn=css('--dn'),mute=css('--mute'),line=css('--line'),ink=css('--ink');
+ const n=o.slots||bars.length,pl=8,pr=W<520?40:54,pt=16,vh=o.vol?Math.round(H*.2):0,pb=12+vh,ch=H-pt-pb;
+ let hi=-1e9,lo=1e9;bars.forEach(b=>{hi=Math.max(hi,b.h);lo=Math.min(lo,b.l)});(o.lines||[]).forEach(L=>{hi=Math.max(hi,L.y);lo=Math.min(lo,L.y)});
+ const pad=(hi-lo)*.08||1;hi+=pad;lo-=pad;
+ const step=(W-pl-pr)/n,bw=Math.max(1,Math.min(14,step*.62)),X=i=>pl+step*(i+.5),Y=v=>pt+(hi-v)/(hi-lo)*ch;
+ let g='';
+ for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3,y=Y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${line}"/><text x="${W-pr+6}" y="${y+4}" font-size="11.5" fill="${mute}">${v>=100?v.toFixed(0):v.toFixed(2)}</text>`}
+ if(o.vol){const mv=Math.max(...bars.map(b=>b.v));bars.forEach((b,i)=>{const h=b.v/mv*(vh-6);g+=`<rect x="${X(i)-bw/2}" y="${H-6-h}" width="${bw}" height="${h}" fill="${b.c>=b.o?up:dn}" opacity=".45"/>`});g+=`<text x="${pl+2}" y="${H-vh+6}" font-size="11.5" fill="${mute}">成交量</text>`}
+ bars.forEach((b,i)=>{const c=b.c>=b.o?up:dn,x=X(i),y1=Y(Math.max(b.o,b.c)),y2=Y(Math.min(b.o,b.c));
+  g+=`<line x1="${x}" x2="${x}" y1="${Y(b.h)}" y2="${Y(b.l)}" stroke="${c}" stroke-width="1.2"/><rect x="${x-bw/2}" y="${y1}" width="${bw}" height="${Math.max(1,y2-y1)}" fill="${c}" rx="1"/>`});
+ (o.ma||[]).forEach(m=>{const a=sma(o.full||bars,m).slice((o.full||bars).length-bars.length);let d='';a.forEach((v,i)=>{if(v!=null)d+=(d?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)});if(d)g+=`<path d="${d}" fill="none" stroke="${MAC[m]}" stroke-width="2"/>`});
+ (o.lines||[]).forEach(L=>{const y=Y(L.y);g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${L.c}" stroke-width="2" stroke-dasharray="6 5"/><text x="${pl+6}" y="${y-6}" font-size="12.5" font-weight="700" fill="${L.c}">${L.t}</text>`});
+ (o.marks||[]).forEach(m=>{const b=bars[m.i];if(!b)return;const x=X(m.i),below=m.below,y=below?Y(b.l)+16:Y(b.h)-10;
+  g+=`<circle cx="${x}" cy="${below?Y(b.l)+6:Y(b.h)-4}" r="3.5" fill="${m.c||ink}"/><text x="${Math.min(Math.max(x,30),W-pr-30)}" y="${below?y+8:y-2}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${m.c||ink}">${m.t}</text>`});
+ if(o.ma&&o.ma.length){let lx=pl+4;o.ma.forEach(m=>{g+=`<rect x="${lx}" y="${pt-2}" width="10" height="3" fill="${MAC[m]}"/><text x="${lx+14}" y="${pt+3}" font-size="11.5" fill="${mute}">${m}天</text>`;lx+=W<520?48:58})}
+ s.innerHTML=g}
+
+/* ---------- 術語字典 ---------- */
+const GL={
+'股票':'公司的擁有權被分成很多小份，每一份就是一股。買股票就是成為公司的小股東。',
+'股息':'公司把部分利潤分給股東的現金。美股股息對香港居民預扣30%稅。',
+'市值':'股價 × 總股數，代表市場認為整間公司值多少錢。',
+'交易所':'買賣股票的市場，美股主要是紐約證券交易所（NYSE）和納斯達克（NASDAQ）。',
+'ETF':'交易所買賣基金。一籃子股票打包成一隻，可以像股票一樣買賣，例如 VOO 包含標普500的500間公司。',
+'指數':'一組股票的平均表現，例如標普500、納斯達克100，用來代表整體市場。',
+'槓桿ETF':'每天追蹤指數漲跌的2倍或3倍。只保證「每一天」的倍數，持有長時間會因波動損耗，不等於長期2倍或3倍回報。',
+'波動損耗':'槓桿產品在上下震盪的市況中，即使指數回到原位，產品價格也會下跌的現象。',
+'市價單':'以當時市場最好的價格立即成交。快，但成交價不確定。',
+'限價單':'只在你設定的價格或更好的價格成交。價格有保障，但不一定成交。',
+'止損單':'價格跌到你設定的水平就自動賣出，用來限制虧損。急跌或跳空時成交價可能比止損價更差。',
+'盤前盤後':'正常交易時間以外的交易時段。成交少、價差大、波動大，初學者宜避免。',
+'買賣價差':'最高買入價和最低賣出價之間的差距，是隱藏的交易成本。',
+'財報季':'公司每季公佈業績的時期（約1、4、7、10月中開始），股價在公佈前後經常大幅波動。',
+'W-8BEN':'非美國居民向券商提交的稅務表格，用來申報身份，股息預扣稅率才會正確。',
+'K綫':'又叫蠟燭圖，一根K綫顯示一段時間內的開市價、收市價、最高價和最低價。',
+'陽燭':'收市價高於開市價的K綫，代表這段時間上升，本平臺用綠色表示。',
+'陰燭':'收市價低於開市價的K綫，代表這段時間下跌，本平臺用紅色表示。',
+'影綫':'K綫實體上下的細綫，顯示曾經到達的最高和最低價。',
+'成交量':'一段時間內成交了多少股，代表市場參與的熱度。',
+'移動平均綫':'過去N天收市價的平均值連成的綫，用來看趨勢方向，簡稱均綫或MA。',
+'支撐':'股價跌到某個水平時常有買盤承接、較難跌穿的位置。',
+'阻力':'股價升到某個水平時常有賣盤、較難升穿的位置。',
+'突破':'股價有力地升穿阻力位，最好伴隨成交量增加。',
+'假突破':'股價短暫升穿阻力後又跌回去，追入的人容易被套。',
+'止損':'事先決定虧到哪個價位就離場，保護本金。',
+'倉位':'一筆投資佔你總資金的比例。',
+'分散投資':'把資金分配到不同股票、行業或資產，避免單一風險。',
+'波段交易':'持有幾天到幾星期，捕捉一段升勢或跌勢。',
+'長線投資':'持有數年或更長，看重公司或市場的長期增長。',
+'回調':'上升趨勢中短暫的下跌。',
+'牛市':'市場持續上升的時期。','熊市':'市場由高位下跌20%或以上的時期。',
+'市盈率':'股價 ÷ 每股盈利（PE），用來衡量股票貴不貴。第4階段詳細講解。'
+};
+const pop=$('#pop');
+document.addEventListener('click',e=>{const t=e.target.closest('.t');if(t){const k=t.dataset.t;pop.innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(k)}</h3><button class="btn g" id="popx" aria-label="關閉">關閉</button></div><p style="margin:.4em 0 0">${esc(GL[k]||'')}</p>`;pop.classList.add('on');$('#popx').onclick=()=>pop.classList.remove('on');return}
+ if(!e.target.closest('#pop'))pop.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.classList.remove('on');if(e.key==='Enter'&&e.target.classList.contains('t'))e.target.click()});
+
+/* ---------- 課程內容 ---------- */
+const STAGES=[
+{n:1,title:'基礎：認識股票和美股',desc:'股票、交易時間、落單方式、ETF和槓桿產品、長線與短線的分別'},
+{n:2,title:'看懂圖表',desc:'K綫、形態、成交量、移動平均綫、支撐與阻力'},
+{n:3,title:'技術指標',soon:['MACD','RSI 相對強弱','布林帶','指標的局限']},
+{n:4,title:'基本面',soon:['讀懂財報','市盈率與估值','股息投資','用基本面選長線股']},
+{n:5,title:'風險管理和投資心理',soon:['止損怎樣定','倉位大小：每筆只虧總資金一小部分','分散投資','貪婪、恐懼和「翻本」心態','常見錯誤真實案例','定期復盤']},
+{n:6,title:'進階：趨勢交易法（參考 J Law 風格）',soon:['相對強勢選股','帶量突破入市','10/20/50/200天均綫','每筆只虧約0.3%','交易日記與復盤'],adv:true}
+];
+const L=[
+{id:'1-1',st:1,tr:'兩者',title:'股票是什麼？',
+ body:`<p>想像你樓下有一間麵包店，老闆想開分店，但錢不夠。他把麵包店分成 <b>100 份</b>，每份賣給街坊。你買了其中 5 份，你就擁有這間店的 5%。這一份就是一${T('股票','股')}。</p>
+ <p>麵包店賺錢，老闆可能把部分利潤分給大家，這叫${T('股息')}。麵包店生意越來越好，別人願意用更高價錢向你買那 5 份，這就是<b>股價上升</b>。</p>
+ <p>Apple（AAPL）、Nvidia（NVDA）就是很大很大的「麵包店」，被分成幾十億股，每天在${T('交易所')}讓全世界的人買賣。整間公司值多少錢，叫${T('市值')}。</p>
+ <h3>股價為什麼會升跌？</h3>
+ <p>短期看，股價由<b>買的人和賣的人</b>決定：想買的人多，價格就被推高；想賣的人多，價格就下跌。長期看，股價跟隨<b>公司賺錢的能力</b>。所以短線交易者看圖表和資金流向，長線投資者看公司業績，兩樣你都會學到。</p>`,
+ fig:'bakery',
+ keys:['買股票 = 擁有公司的一小部分','賺錢有兩個途徑：股價上升、收取股息','短期股價由買賣雙方決定，長期跟隨公司盈利','股價可以跌，投資一定有虧損的可能'],
+ quiz:[{q:'你買了 10 股 AAPL，這代表什麼？',o:['你借了錢給 Apple','你擁有 Apple 很小的一部分','Apple 每年保證給你回報'],a:1,w:'股票是擁有權，不是借貸，也沒有保證回報。'},
+ {q:'以下哪個最可能令股價在短期內上升？',o:['想賣的人比想買的人多','想買的人比想賣的人多','公司更換了標誌'],a:1,w:'短期價格由供求決定，買方力量大，價格就被推高。'},
+ {q:'麵包店分成 100 份，你持有 5 份。店今年派 $20,000 股息，你收到多少？',o:['$1,000','$5,000','$200'],a:0,w:'5 ÷ 100 = 5%，$20,000 × 5% = $1,000。'}]},
+{id:'1-2',st:1,tr:'兩者',title:'美股市場與交易時間',
+ body:`<p>美股主要在兩個${T('交易所')}買賣：<b>紐約證券交易所（NYSE）</b>和<b>納斯達克（NASDAQ）</b>，科技股如 NVDA、AAPL 多數在納斯達克。</p>
+ <p>美國有夏令時間，所以香港時間的開市時間每年會變兩次：</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>時段（香港時間）</th><th>夏令（約3月中至11月初）</th><th>冬令（約11月初至3月中）</th></tr></thead><tbody>
+ <tr><td>${T('盤前盤後','盤前')}</td><td>16:00 – 21:30</td><td>17:00 – 22:30</td></tr>
+ <tr><td><b>正常交易</b></td><td><b>21:30 – 04:00</b></td><td><b>22:30 – 05:00</b></td></tr>
+ <tr><td>${T('盤前盤後','盤後')}</td><td>04:00 – 08:00</td><td>05:00 – 09:00</td></tr></tbody></table></div>
+ <div class="soft" id="clock"></div>
+ <h3>初學者要知道的三件事</h3>
+ <p><b>1. 盤前盤後要小心。</b>成交少，${T('買賣價差')}大，價格可以突然跳動。初學者最好只在正常時段買賣。</p>
+ <p><b>2. ${T('財報季')}。</b>每年約1、4、7、10月中開始，公司公佈業績。NVDA、TSLA 這類股票在財報後一晚升跌10%以上並不罕見，槓桿ETF的波動會更大。</p>
+ <p><b>3. 晚上交易容易累。</b>開市是香港深夜，疲倦時做決定容易衝動。可以在白天先計劃好，用限價單和止損單代替深夜盯盤（下一課會教）。</p>`,
+ keys:['美股正常時段：香港時間夏令 21:30–04:00，冬令 22:30–05:00','盤前盤後成交少、波動大，初學者避免','財報季股價波動特別大','白天計劃，晚上執行，避免疲倦時衝動交易'],
+ quiz:[{q:'12月（冬令時間）美股正常開市是香港時間幾點？',o:['21:30','22:30','09:30'],a:1,w:'冬令時間開市是紐約 09:30，等於香港 22:30。'},
+ {q:'為什麼初學者應避免盤前盤後交易？',o:['手續費特別貴','成交少、價差大、價格容易突然跳動','不能買ETF'],a:1,w:'盤前盤後參與的人少，買賣價差大，容易以差價成交。'},
+ {q:'你持有 NVDA，下星期公佈財報，以下哪個想法較合理？',o:['財報一定會升，加大注碼','先想清楚如果大跌你會怎樣做，控制倉位','財報對股價沒有影響'],a:1,w:'財報結果難以預測，股價可大升也可大跌。先計劃好最壞情況。'}]},
+{id:'1-3',st:1,tr:'兩者',title:'落單方式與交易成本',
+ body:`<p>落單就像去街市買菜，有不同的「講價方法」：</p>
+ <p><b>${T('市價單')}</b>：「有幾多錢都買！」立即成交，但價格由市場決定。股價急升急跌時，成交價可能和你看到的差很遠。</p>
+ <p><b>${T('限價單')}</b>：「$100 或以下我先買。」價格有保障，但如果股價一直沒跌到 $100，就不會成交。</p>
+ <p><b>${T('止損單')}</b>：「跌到 $90 就幫我賣。」買入時就設定，等於替自己買保險。注意：如果開市時股價直接跳到 $85，止損單會在約 $85 成交，不是 $90。</p>
+ <p>在下面的圖試試：選擇落單方式，拖動價錢，看看在哪裏成交。</p>`,
+ fig:'order',
+ after:`<h3>交易成本與稅務（香港居民）</h3>
+ <p>現在很多券商買賣美股免佣金，但仍有：${T('買賣價差')}、賣出時的小額監管費、換匯差價。頻繁買賣，這些小成本會累積。</p>
+ <p><b>股息稅：</b>香港居民收到美股${T('股息')}，美國會先預扣 <b>30%</b>。開戶時要填 ${T('W-8BEN')} 表格。美股的買賣差價收益，香港居民一般不用向美國交稅（個別情況請向券商或稅務顧問確認）。</p>`,
+ keys:['市價單：快，但價格不確定','限價單：價格有保障，但不一定成交','止損單：預先設定離場位，跳空時可能以更差價格成交','美股股息對香港居民預扣30%，要填W-8BEN'],
+ quiz:[{q:'你想以 $120 或更低價格買 NVDA，應該用？',o:['市價單','限價單','止損單'],a:1,w:'限價單確保成交價不高於你設定的價錢。'},
+ {q:'你在 $50 買入，設 $45 止損。第二天開市直接跳到 $42，大約會在哪裏賣出？',o:['$45','約 $42','不會賣出'],a:1,w:'止損單觸發後變成市價單，跳空時以當時市價（約 $42）成交，所以止損不是百分百保證。'},
+ {q:'VOO 派 $100 股息，香港居民大約實收多少？',o:['$100','$70','$85'],a:1,w:'美國預扣 30% 股息稅，實收約 $70。'}]},
+{id:'1-4',st:1,tr:'兩者',title:'ETF 與槓桿 ETF',
+ body:`<p>${T('ETF')} 就像一個「股票套餐」。買一股 <b>VOO</b>，等於同時買了美國最大 500 間公司（標普500${T('指數')}）的一小部分。<b>QQQ</b> 則包含納斯達克最大 100 間非金融公司，科技股比重很高。</p>
+ <p>${T('槓桿ETF')}例如 <b>TQQQ</b>（每天約 3 倍 QQQ 表現）、<b>TSLL</b>（每天約 2 倍 TSLA 表現）。重點是 <b>「每天」</b>：它們每天重新調整，長時間持有的結果不等於 3 倍或 2 倍。</p>
+ <h3>為什麼震盪市會「蝕底」？</h3>
+ <p>簡單例子：指數 $100，第一天跌 10% 到 $90，第二天升 11.1% 回到 $100。3 倍產品：第一天跌 30% 到 $70，第二天升 33.3% 到約 $93.3。指數回到原位，3 倍產品卻少了約 7%。這叫${T('波動損耗')}。</p>
+ <p>用下面的模擬器試試：調高每日波幅，看看 1 倍、2 倍、3 倍的分別。</p>`,
+ fig:'lev',
+ after:`<div class="soft"><b>真實例子：2022 年</b><br>納斯達克100（QQQ）全年跌約 33%，TQQQ 全年跌約 79%。即使之後市場反彈，從 79% 的跌幅回本需要升約 4.8 倍。槓桿在升市令你賺得快，在跌市和震盪市也令你虧得更快。</div>
+ <p>槓桿ETF本身不是「壞東西」，專業交易者會用它做短期交易，並嚴格止損和控制倉位。問題是把它當作長線儲蓄、而且佔組合大部分。在「我的持倉」頁可以看看你自己的組合。</p>`,
+ keys:['ETF = 一籃子股票，VOO 跟標普500，QQQ 跟納指100','槓桿ETF只保證「每天」2倍或3倍','震盪市會出現波動損耗，長期回報可以遠差於倍數','2022年 QQQ 約 -33%，TQQQ 約 -79%'],
+ quiz:[{q:'QQQ 一年內先跌後升，最後回到起點，TQQQ 最可能？',o:['也回到起點','比起點低','是起點的 3 倍'],a:1,w:'波動損耗令槓桿產品在震盪後通常低於起點。'},
+ {q:'以下哪個最分散？',o:['TSLL','NVDA','VOO'],a:2,w:'VOO 包含 500 間公司；NVDA 是單一公司；TSLL 是單一公司加 2 倍槓桿。'},
+ {q:'一隻產品跌了 75%，要升多少才回本？',o:['75%','150%','300%'],a:2,w:'剩下 25%，要變回 100% 需要升 3 倍，即 +300%。跌得越深，回本越難。'}]},
+{id:'1-5',st:1,tr:'兩者',title:'長線投資 vs 短線交易',
+ body:`<p>你想兩種都學，很好，但要先知道它們是兩種不同的「運動」，規則不同，混在一起最容易出事。</p>
+ <div class="scroll"><table class="stack"><thead><tr><th></th><th>${T('長線投資')}</th><th>短線 / ${T('波段交易')}</th></tr></thead><tbody>
+ <tr><td>持有時間</td><td>數年以上</td><td>幾天至幾星期</td></tr>
+ <tr><td>主要看</td><td>公司業績、估值、經濟</td><td>圖表、趨勢、成交量</td></tr>
+ <tr><td>常用工具</td><td>VOO 等指數ETF、優質公司股票</td><td>強勢股、突破、${T('止損')}</td></tr>
+ <tr><td>花的時間</td><td>少，定期檢查</td><td>多，每天或每週分析</td></tr>
+ <tr><td>最大敵人</td><td>恐慌時賣出</td><td>不止損、過度交易</td></tr></tbody></table></div>
+ <h3>最常見的錯誤：短線變長線</h3>
+ <p>原本想短炒，買入後跌了，不肯止損，於是說「當長線持有」。這等於用短線的理由買入，卻用長線的耐性承受虧損，而且很多時是槓桿產品，越拖越傷。</p>
+ <p><b>一個簡單做法：</b>把資金分成兩個「錢包」。長線錢包放指數ETF，定期買入，不看短期升跌；短線錢包金額較小，每筆交易都要有止損，用「交易日記」記錄。</p>`,
+ keys:['長線看公司和經濟，短線看圖表和趨勢','兩種方法規則不同，不要混用','虧損後把短線變長線是最常見錯誤','分開兩個錢包：長線放指數ETF，短線金額小、必設止損'],
+ quiz:[{q:'你短線買入一隻股票，跌破止損位，最合適的做法是？',o:['改為長線持有','按計劃止損離場','再買多一些拉低成本'],a:1,w:'止損是買入前的承諾。改為長線或加碼攤平，是虧損擴大的常見原因。'},
+ {q:'以下哪項最適合放在「長線錢包」？',o:['VOO','TSLL','當日熱門的小型股'],a:0,w:'廣泛分散的指數ETF適合長線；槓桿ETF和熱門小型股波動大，屬短線工具。'},
+ {q:'短線交易者最需要的習慣是？',o:['每天看新聞','每筆交易設止損並記錄','只買便宜的股票'],a:1,w:'止損控制虧損，記錄幫你找出自己的錯誤。'}]},
+{id:'2-1',st:2,tr:'兩者',title:'K綫（蠟燭圖）入門',
+ body:`<p>${T('K綫')}看起來像蠟燭，一根K綫告訴你一天（或一星期、一小時）內的四個價錢：<b>開市價、收市價、最高價、最低價</b>。</p>
+ <p>中間粗的部分叫「實體」，由開市價到收市價。上下的細綫叫${T('影綫')}，顯示曾經去到的最高和最低價。</p>
+ <p>收市比開市高 → ${T('陽燭')}（綠色）；收市比開市低 → ${T('陰燭')}（紅色）。</p>
+ <p>拖動下面的滑桿，自己砌一根K綫：</p>`,
+ fig:'candle',
+ after:`<h3>K綫在說什麼故事？</h3>
+ <p><b>長實體陽燭</b>：買方整天佔優，收市在高位，氣勢強。<br><b>長上影綫</b>：曾經升得很高，但賣方把價格壓下來，上面有沽壓。<br><b>長下影綫</b>：曾經跌得很深，但買方把價格托回來，下面有承接。</p>
+ <p>一根K綫只是一天的故事，要和前後K綫、成交量一起看才有意義。</p>`,
+ keys:['一根K綫 = 開、收、高、低四個價錢','綠色陽燭收市高於開市，紅色陰燭收市低於開市','長上影綫 = 上面有沽壓；長下影綫 = 下面有承接','單一K綫要配合前後走勢和成交量一起看'],
+ quiz:[{q:'一根K綫開市 $100，收市 $95，是什麼顏色（本平臺）？',o:['綠色陽燭','紅色陰燭','看不出'],a:1,w:'收市低於開市，是陰燭，用紅色表示。'},
+ {q:'K綫上影綫很長，代表？',o:['曾經升高但被賣方壓回','全日一直上升','成交量很大'],a:0,w:'上影綫的頂是全日最高價，價格沒能留在高位，說明上方有沽壓。'},
+ {q:'開市 $50，最高 $56，最低 $49，收市 $55，實體由哪裏到哪裏？',o:['$49 至 $56','$50 至 $55','$49 至 $55'],a:1,w:'實體由開市價到收市價，影綫才延伸到最高和最低價。'}]},
+{id:'2-2',st:2,tr:'短線為主',title:'常見K綫形態',
+ body:`<p>某些K綫形狀經常在轉勢時出現。點擊下面的按鈕，看看四種最常見的形態：</p>`,
+ fig:'patterns',
+ after:`<div class="soft"><b>重要提醒：</b>形態只是「可能」，不是「一定」。同一個錘頭，在上升趨勢的回調中出現，比在大跌市中出現可靠得多。形態要配合趨勢、${T('支撐')}和${T('成交量')}，而且仍要設${T('止損')}。</div>`,
+ keys:['錘頭：下跌後長下影綫，可能見底','射擊之星：上升後長上影綫，可能見頂','十字星：開收差不多，多空拉鋸，留意方向','吞噬：大實體完全包住前一根，轉勢訊號較強','形態不保證結果，要配合趨勢、支撐阻力和成交量'],
+ quiz:[{q:'連續下跌後出現一根長下影綫、細實體的K綫，叫？',o:['射擊之星','錘頭','陽燭吞噬'],a:1,w:'錘頭在下跌後出現，長下影綫表示低位有買盤承接。'},
+ {q:'十字星代表什麼？',o:['一定會轉勢','開市和收市價差不多，買賣雙方拉鋸','成交量為零'],a:1,w:'十字星表示猶豫，要看之後的K綫確認方向。'},
+ {q:'看到錘頭後，最合理的做法是？',o:['立即全倉買入','等下一根K綫確認，入市同時設止損','忽略所有形態'],a:1,w:'等確認可減少假訊號；止損放在錘頭最低點下方。'}]},
+{id:'2-3',st:2,tr:'兩者',title:'成交量：價格背後的力量',
+ body:`<p>${T('成交量')}是一段時間內成交了多少股。如果價格是「車速」，成交量就是「油門」。</p>
+ <p><b>價升量增</b>：很多人願意用更高價買，升勢健康。<br><b>價升量縮</b>：越升越少人追，升勢可能乏力。<br><b>價跌量增</b>：很多人急着賣，要小心。<br><b>突破時放量</b>：股價升穿阻力而成交量明顯大於平常，突破較可信。</p>
+ <p>下圖底部的柱是每天成交量。留意標示的位置：</p>`,
+ fig:'volume',
+ keys:['成交量 = 市場參與的熱度','價升量增較健康；價升量縮要留意','突破時要看到成交量明顯增加','價跌量增代表有人急於離場'],
+ quiz:[{q:'股價升穿阻力，但成交量比平時還少，代表？',o:['突破非常可靠','突破較不可信，可能是假突破','應該立即加大注碼'],a:1,w:'沒有成交量支持的突破，容易回落。'},
+ {q:'股價連升五天，成交量一天比一天少，可能表示？',o:['升勢開始乏力','一定會繼續升','公司要派股息'],a:0,w:'越升越少人追，是動力減弱的警號（但不代表一定會跌）。'},
+ {q:'成交量在圖表上通常顯示在哪裏？',o:['K綫上方','圖表底部的柱','不會顯示'],a:1,w:'成交量柱一般放在價格圖下方。'}]},
+{id:'2-4',st:2,tr:'兩者',title:'移動平均綫',
+ body:`<p>${T('移動平均綫')}（MA）是把過去 N 天的收市價平均，每天更新後連成一條綫。它把每天的上落「磨平」，讓你看清楚趨勢方向。</p>
+ <p>好像看一個人過去 20 天的平均體重，比看今天磅一次更能看出趨勢。</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>均綫</th><th>用途</th><th>誰常用</th></tr></thead><tbody>
+ <tr><td>10天 / 20天</td><td>短期趨勢，強勢股回調時常在附近有支撐</td><td>短線、波段交易</td></tr>
+ <tr><td>50天</td><td>中期趨勢</td><td>波段、中線</td></tr>
+ <tr><td>200天</td><td>長期趨勢，股價在其上方通常視為長期升勢</td><td>長線投資者、機構</td></tr></tbody></table></div>
+ <p>勾選下面的均綫，看看它們怎樣跟隨價格：</p>`,
+ fig:'ma',
+ after:`<h3>三個實用規則</h3>
+ <p><b>1. 方向：</b>均綫向上，趨勢向上。<br><b>2. 排列：</b>股價 &gt; 10天 &gt; 20天 &gt; 50天 &gt; 200天，是強勢股的典型排列，也是趨勢交易者選股的條件。<br><b>3. 跌穿：</b>股價跌穿 50天或 200天均綫，代表趨勢可能轉弱，持有者應重新檢視。</p>
+ <p><b>局限：</b>均綫是用過去價格計算，永遠「慢半拍」；在橫行市中會不斷發出假訊號。</p>`,
+ keys:['均綫 = 過去N天收市價的平均，用來看趨勢','10/20天看短期，50天看中期，200天看長期','強勢排列：股價在各均綫之上，均綫由短到長排列','均綫會滯後，橫行市中容易出假訊號'],
+ quiz:[{q:'股價在 200天均綫之上，而且 200天均綫向上，代表？',o:['長期升勢','長期跌勢','沒有意義'],a:0,w:'200天均綫是長期趨勢的常用參考。'},
+ {q:'為什麼均綫在橫行市中不好用？',o:['計算錯誤','價格來回穿越均綫，產生很多假訊號','橫行市沒有成交量'],a:1,w:'均綫適合有趨勢的市況；沒有方向時，價格會不斷上下穿越。'},
+ {q:'以下哪個是強勢股的均綫排列？',o:['股價 < 50天 < 200天','股價 > 20天 > 50天 > 200天','所有均綫交錯'],a:1,w:'短期均綫在長期均綫之上，股價在全部之上，是典型升勢。'}]},
+{id:'2-5',st:2,tr:'兩者',title:'支撐、阻力與突破',
+ body:`<p>${T('支撐')}好像地板：股價跌到這裏，過去多次有人買入承接。${T('阻力')}好像天花板：股價升到這裏，過去多次有人賣出。</p>
+ <p>為什麼會這樣？因為人會記住價錢。之前在 $50 買入被套的人，等股價回到 $50 就想「回本就走」，形成賣壓。</p>
+ <p>當股價帶着大成交量升穿天花板，這叫${T('突破')}，天花板往往變成新的地板。如果升穿後很快跌回，就是${T('假突破')}。</p>
+ <p>按下面的按鈕，標出這段走勢的支撐、阻力和突破點：</p>`,
+ fig:'sr',
+ after:`<h3>怎樣用在交易上？</h3>
+ <p><b>入市：</b>突破阻力 + 成交量增加時考慮買入，或者回調到支撐時買入。<br><b>止損：</b>突破買入，止損放在突破位下方；支撐買入，止損放在支撐下方。<br><b>長線投資者：</b>也可以用支撐位分段買入，避免一次過在高位入市。</p>`,
+ keys:['支撐 = 地板，阻力 = 天花板','觸碰次數越多，該位置越受關注','帶量突破阻力後，阻力常變成支撐','止損放在支撐或突破位下方'],
+ quiz:[{q:'股價三次升到 $80 都回落，$80 是？',o:['支撐','阻力','均綫'],a:1,w:'多次升到同一水平回落，那裏是阻力。'},
+ {q:'股價帶大成交量升穿 $80 阻力，之後回落到 $80 附近，$80 可能變成？',o:['新的支撐','新的阻力','沒有意義'],a:0,w:'突破後舊阻力常轉為支撐，這是常見的回測買入位置。'},
+ {q:'在 $82 突破買入，止損較合理的位置是？',o:['$90','$78 左右（突破位下方）','不需要止損'],a:1,w:'如果股價跌回突破位下方，突破可能失敗，應離場。'}]}
+];
+const lessonIdx=id=>L.findIndex(l=>l.id===id);
+const unlocked=i=>true;
+const doneCount=()=>L.filter(l=>S.done[l.id]).length;
+
+/* ---------- 課文圖解 ---------- */
+const FIG={
+bakery(el){el.innerHTML=`<div class="fig s" style="min-height:250px"><svg></svg></div><label class="f">你持有的份數：<b id="bk">5</b> / 100<input type="range" id="bkr" min="1" max="50" value="5"></label><p id="bkt" class="small mute"></p>`;
+ let k=5;const f=fig(el.querySelector('.fig'),(s,W,H)=>{const n=Math.min(Math.floor((H-30)/10),Math.floor(Math.min(W*.5,H-30)/10));const sz=Math.min((W*.5)/10,(H-30)/10);let g='';
+  for(let i=0;i<100;i++){const x=16+(i%10)*sz,y=16+Math.floor(i/10)*sz;g+=`<rect x="${x}" y="${y}" width="${sz-3}" height="${sz-3}" rx="3" fill="${i<k?css('--acc'):css('--line')}"/>`}
+  const tx=16+sz*10+18;g+=`<text x="${tx}" y="${H/2-14}" font-size="${W<520?15:18}" font-weight="900" fill="${css('--ink')}">你擁有 ${k}%</text><text x="${tx}" y="${H/2+14}" font-size="${W<520?12.5:14}" fill="${css('--mute')}">一格 = 一股</text>`;s.innerHTML=g});
+ const up=()=>{k=+el.querySelector('#bkr').value;el.querySelector('#bk').textContent=k;el.querySelector('#bkt').textContent=`麵包店今年賺 $100,000，派一半做股息（$50,000），你收到 $${fmt(50000*k/100,0)}。如果整間店被估值 $1,000,000，你的股份值 $${fmt(1e6*k/100,0)}。`;f()};
+ el.querySelector('#bkr').oninput=up;up()},
+order(el){const path=[100,100.6,101.2,100.4,99.5,98.8,99.6,100.9,102,101.3,100.2,99,97.9,98.6,99.8,101.5,102.8,103.5,102.4,101,99.4,97.2,95.1,96.4,97.8,99.1,100.3,101.7,103,104.2,103.6,102.1];
+ el.innerHTML=`<div class="pill" id="ot"><button data-k="m" class="on">市價買入</button><button data-k="l">限價買入</button><button data-k="s">止損賣出</button></div><div class="fig s"><svg></svg></div><label class="f" id="opl">設定價錢：<b id="opv"></b><input type="range" id="op" min="94" max="106" step="0.5" value="98"></label><p id="ores" class="soft" style="margin:8px 0"></p>`;
+ let k='m';const ot=el.querySelector('#ot');
+ const res=()=>{const p=+el.querySelector('#op').value;let i=-1,px=null,msg;
+  if(k==='m'){i=0;px=path[0]+0.15;msg=`立即以約 $${fmt(px)} 成交（市價單會以當時賣家的價錢成交，可能比你看到的略高）。`}
+  else if(k==='l'){i=path.findIndex(v=>v<=p);px=i<0?null:Math.min(p,path[i]);msg=i<0?`股價一直沒有跌到 $${fmt(p)}，限價單沒有成交。價格有保障，代價是可能買不到。`:`股價在第 ${i+1} 個時段跌到 $${fmt(p)}，以 $${fmt(p)} 或更好價錢成交。`}
+  else{i=path.findIndex(v=>v<=p);px=i<0?null:path[i];msg=i<0?`股價沒有跌到止損位 $${fmt(p)}，繼續持有。`:`股價跌到 $${fmt(p)} 觸發止損，以當時市價約 $${fmt(px)} 賣出${px<p-0.3?'，比止損價差，因為價格跌得很急':''}。`}
+  return{i,px,msg,p}};
+ const f=fig(el.querySelector('.fig'),(s,W,H)=>{const r=res(),lo=93,hi=107,X=i=>20+i*(W-70)/(path.length-1),Y=v=>14+(hi-v)/(hi-lo)*(H-30);
+  let d=path.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('');let g=`<path d="${d}" fill="none" stroke="${css('--pri')}" stroke-width="2.5"/>`;
+  if(k!=='m')g+=`<line x1="20" x2="${W-50}" y1="${Y(r.p)}" y2="${Y(r.p)}" stroke="${css('--acc')}" stroke-dasharray="6 5" stroke-width="2"/><text x="24" y="${Y(r.p)-6}" font-size="12.5" font-weight="700" fill="${css('--acc')}">${k==='l'?'限價':'止損'} $${fmt(r.p)}</text>`;
+  if(r.i>=0)g+=`<circle cx="${X(r.i)}" cy="${Y(r.px)}" r="7" fill="${k==='s'?css('--dn'):css('--up')}"/><text x="${Math.min(X(r.i)+10,W-90)}" y="${Y(r.px)+22}" font-size="12.5" font-weight="700" fill="${css('--ink')}">成交</text>`;
+  g+=`<text x="${W-46}" y="${Y(path.at(-1))+4}" font-size="11.5" fill="${css('--mute')}">收市</text>`;s.innerHTML=g;
+  el.querySelector('#ores').textContent=r.msg;el.querySelector('#opv').textContent='$'+fmt(r.p);el.querySelector('#opl').style.display=k==='m'?'none':''});
+ ot.onclick=e=>{const b=e.target.closest('button');if(!b)return;k=b.dataset.k;ot.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));f()};
+ el.querySelector('#op').oninput=f},
+lev(el){el.innerHTML=`<div class="pill" id="lm"><button data-k="c" class="on">震盪市</button><button data-k="u">單邊升市</button><button data-k="d">單邊跌市</button></div><div class="fig s"><svg></svg></div><label class="f">每日波幅：<b id="lvv"></b><input type="range" id="lv" min="0.5" max="5" step="0.5" value="2"></label><p id="lres" class="small"></p>`;
+ let m='c';const lm=el.querySelector('#lm');
+ const series=()=>{const v=+el.querySelector('#lv').value/100,N=60,r=[];for(let i=0;i<N;i++)r.push(m==='c'?(i%2?-v/(1+v):v):m==='u'?v*0.5*(i%3===2?-1:1)+v*0.15:-(v*0.5*(i%3===2?-1:1)+v*0.15));return[1,2,3].map(x=>{let p=100,a=[p];r.forEach(d=>{p*=1+x*d;a.push(Math.max(p,0.01))});return a})};
+ const col=['--mute','--pri','--acc'];
+ const f=fig(el.querySelector('.fig'),(s,W,H)=>{const S3=series();let hi=Math.max(...S3.flat()),lo=Math.min(...S3.flat());const pd=(hi-lo)*.1||5;hi+=pd;lo-=pd;const X=i=>14+i*(W-96)/60,Y=v=>14+(hi-v)/(hi-lo)*(H-28);
+  let g=`<line x1="14" x2="${W-82}" y1="${Y(100)}" y2="${Y(100)}" stroke="${css('--line')}" stroke-dasharray="4 4"/>`;
+  const ends=S3.map((a,j)=>({y:Y(a.at(-1)),j,v:a.at(-1)})).sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<16)ends[i].y=ends[i-1].y+16;
+  S3.forEach((a,j)=>{g+=`<path d="${a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')}" fill="none" stroke="${css(col[j])}" stroke-width="${j?2.5:2}"/>`});
+  ends.forEach(e=>{g+=`<text x="${W-78}" y="${e.y+4}" font-size="12.5" font-weight="700" fill="${css(col[e.j])}">${e.j+1}倍 ${e.v.toFixed(0)}</text>`});s.innerHTML=g;
+  const [a,b,c]=S3.map(x=>x.at(-1));el.querySelector('#lvv').textContent='±'+el.querySelector('#lv').value+'%';
+  el.querySelector('#lres').innerHTML=`60 天後（起點 100）：指數 <b>${a.toFixed(1)}</b>，2 倍 <b>${b.toFixed(1)}</b>，3 倍 <b>${c.toFixed(1)}</b>。${m==='c'?'震盪市中，指數回到原位，槓桿產品卻明顯縮水。':m==='u'?'單邊升市是槓桿產品最理想的情況，回報可以超過倍數。':'單邊跌市中，槓桿令虧損急速擴大。'}`});
+ lm.onclick=e=>{const b=e.target.closest('button');if(!b)return;m=b.dataset.k;lm.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));f()};
+ el.querySelector('#lv').oninput=f},
+candle(el){el.innerHTML=`<div class="g2"><div class="fig s" style="min-height:280px"><svg></svg></div><div><label class="f">開市價 <b id="cO"></b><input type="range" id="O" min="90" max="110" value="96" step="0.5"></label><label class="f">收市價 <b id="cC"></b><input type="range" id="C" min="90" max="110" value="104" step="0.5"></label><label class="f">最高價 <b id="cH"></b><input type="range" id="H" min="90" max="110" value="107" step="0.5"></label><label class="f">最低價 <b id="cL"></b><input type="range" id="Lw" min="90" max="110" value="93" step="0.5"></label><p id="ct" class="soft small"></p></div></div>`;
+ const g=id=>+el.querySelector('#'+id).value;
+ const f=fig(el.querySelector('.fig'),(s,W,H)=>{let o=g('O'),c=g('C'),h=Math.max(g('H'),o,c),l=Math.min(g('Lw'),o,c);const Y=v=>16+(111-v)/22*(H-32),x=W*.38,bw=Math.min(60,W*.2),col=c>=o?css('--up'):css('--dn');
+  let t=`<line x1="${x}" x2="${x}" y1="${Y(h)}" y2="${Y(l)}" stroke="${col}" stroke-width="3"/><rect x="${x-bw/2}" y="${Y(Math.max(o,c))}" width="${bw}" height="${Math.max(2,Y(Math.min(o,c))-Y(Math.max(o,c)))}" fill="${col}" rx="3"/>`;
+  const lab=[[h,'最高 '+h],[Math.max(o,c),(c>=o?'收市 ':'開市 ')+Math.max(o,c)],[Math.min(o,c),(c>=o?'開市 ':'收市 ')+Math.min(o,c)],[l,'最低 '+l]].map(([v,s])=>({y:Y(v),s}));
+  for(let i=1;i<4;i++)if(lab[i].y-lab[i-1].y<17)lab[i].y=lab[i-1].y+17;
+  lab.forEach(a=>{t+=`<text x="${x+bw/2+12}" y="${a.y+4}" font-size="13" fill="${css('--ink')}">${a.s}</text>`});s.innerHTML=t;
+  ['O','C','H'].forEach(k=>el.querySelector('#c'+k).textContent='$'+g(k));el.querySelector('#cL').textContent='$'+g('Lw');
+  const body=Math.abs(c-o),up=h-Math.max(o,c),dn=Math.min(o,c)-l;
+  el.querySelector('#ct').textContent=(c>o?'陽燭（升）':c<o?'陰燭（跌）':'十字星（開收相同）')+'。'+(up>body*1.5&&up>2?'上影綫長：曾經升高但被壓回，上方有沽壓。':dn>body*1.5&&dn>2?'下影綫長：曾經急跌但被買回，下方有承接。':body>8?'實體很長：一方力量明顯佔優。':'實體和影綫比例普通。')});
+ el.querySelectorAll('input').forEach(i=>i.oninput=f)},
+patterns(el){const P={
+ hammer:{n:'錘頭',b:[[110,111,104,105],[105,106,99,100],[100,101,94,95],[95,95.6,88,95.2],[95.5,100,95,99.5],[99.5,103,99,102.5]],i:3,t:'在一段下跌後出現，實體細、下影綫至少是實體的兩倍。意思：盤中曾大跌，但買方把價格托回，可能見底。最好等下一根陽燭確認。'},
+ star:{n:'射擊之星',b:[[90,96,89.5,95.5],[95.5,101,95,100.5],[100.5,106,100,105.5],[105.6,113,105,106],[105.5,106,100,100.5],[100.5,101,96,96.5]],i:3,t:'在一段上升後出現，實體細、上影綫很長。意思：盤中曾衝高，但賣方把價格壓回，可能見頂。'},
+ doji:{n:'十字星',b:[[95,100,94.5,99.5],[99.5,104,99,103.5],[103.5,107,103,106.5],[106.5,109,104,106.6],[106.5,107,101,101.5],[101.5,102,97,97.5]],i:3,t:'開市價和收市價幾乎一樣。意思：買賣雙方打成平手，原來的趨勢可能停下來。單獨出現意義有限，要看下一根K綫。'},
+ engulf:{n:'陽燭吞噬',b:[[108,109,102,102.5],[102.5,103,97,97.5],[97.5,98,94,94.5],[95,95.5,92,93],[92.5,99.5,92,99],[99,103,98.5,102.5]],i:4,t:'下跌中，一根大陽燭的實體完全包住前一根陰燭。意思：買方突然大舉反攻，是較強的見底訊號。反過來，上升中大陰燭吞噬前一根陽燭，是見頂訊號。'}};
+ el.innerHTML=`<div class="pill" id="pt">${Object.entries(P).map(([k,p],i)=>`<button data-k="${k}" class="${i?'':'on'}">${p.n}</button>`).join('')}</div><div class="fig s"><svg></svg></div><p id="ptx" class="soft"></p>`;
+ let k='hammer';const pt=el.querySelector('#pt');
+ const f=fig(el.querySelector('.fig'),(s,W,H)=>{const p=P[k];const bars=p.b.map(([o,h,l,c])=>({o,h,l,c,v:1}));candles(s,Math.min(W,560),H,bars,{marks:[{i:p.i,t:p.n,c:css('--acc'),below:k==='hammer'||k==='engulf'}]});el.querySelector('#ptx').textContent=p.t});
+ pt.onclick=e=>{const b=e.target.closest('button');if(!b)return;k=b.dataset.k;pt.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));f()}},
+volume(el){const b=gen(21,[{n:30,d:.003,v:.015},{n:20,d:-.0005,v:.012,vm:.7},{n:6,d:.012,v:.02,vm:2.4},{n:24,d:.002,v:.014,vm:1.1}]);
+ el.innerHTML=`<div class="fig"><svg></svg></div>`;
+ fig(el.querySelector('.fig'),(s,W,H)=>candles(s,W,H,b,{vol:true,marks:[{i:40,t:'量縮整固',c:css('--mute')},{i:52,t:'放量突破',c:css('--acc')}]}))},
+ma(el){const b=gen(7,[{n:90,d:.002,v:.016},{n:50,d:-.003,v:.02},{n:70,d:.0035,v:.015},{n:40,d:-.001,v:.018},{n:70,d:.003,v:.016}]);
+ el.innerHTML=`<div class="row">${[10,20,50,200].map(m=>`<label class="row" style="gap:6px;min-height:44px"><input type="checkbox" value="${m}" ${m===50||m===200?'checked':''} style="width:20px;height:20px;accent-color:${MAC[m]}"> ${m}天</label>`).join('')}</div><div class="fig"><svg></svg></div><p class="small mute">顯示最近 120 天；均綫用更早的數據計算。</p>`;
+ const f=fig(el.querySelector('.fig'),(s,W,H)=>{const ma=[...el.querySelectorAll('input:checked')].map(i=>+i.value);candles(s,W,H,b.slice(-120),{ma,full:b})});
+ el.querySelectorAll('input').forEach(i=>i.onchange=f)},
+sr(el){const b=gen(33,[{n:20,d:.006,v:.014},{n:45,d:0,v:.016},{n:5,d:.016,v:.02,vm:2.3},{n:10,d:-.004,v:.012,vm:.8},{n:15,d:.004,v:.014}]);
+ const seg=b.slice(20,65),res=Math.max(...seg.map(x=>x.h))*0.995,sup=Math.min(...seg.map(x=>x.l))*1.005;
+ el.innerHTML=`<div class="row"><button class="btn g" data-k="s">標出支撐</button><button class="btn g" data-k="r">標出阻力</button><button class="btn g" data-k="b">標出突破</button></div><div class="fig"><svg></svg></div><p id="srt" class="small mute">按上面的按鈕。</p>`;
+ const on={};const tx={s:'支撐：股價多次跌到這附近就回升。',r:'阻力：股價多次升到這附近就回落。',b:'突破：股價帶大成交量升穿阻力，之後回落到舊阻力附近再上（回測），舊阻力變成支撐。'};
+ const f=fig(el.querySelector('.fig'),(s,W,H)=>{const lines=[];if(on.s)lines.push({y:sup,t:'支撐',c:css('--up')});if(on.r)lines.push({y:res,t:'阻力',c:css('--dn')});
+  const bi=b.findIndex((x,i)=>i>=65&&x.c>res);candles(s,W,H,b,{vol:true,lines,marks:on.b&&bi>0?[{i:bi,t:'突破',c:css('--acc')}]:[]})});
+ el.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;on[k]=!on[k];x.classList.toggle('g',!on[k]);el.querySelector('#srt').textContent=tx[k];f()})}
+};
+
+/* ---------- 頁面 ---------- */
+const app=$('#app');
+const WARN=`<div class="warn">本平臺只作學習用途，不是投資建議。所有練習走勢都是模擬數據。投資有風險，可能損失本金，槓桿產品風險更高。</div>`;
+function page(h){figs.clear();app.innerHTML=h;window.scrollTo(0,0)}
+
+function viewMap(){const d=doneCount(),next=L.find((l,i)=>!S.done[l.id]&&unlocked(i));
+ page(`<section class="hero"><div><h1>從零開始，看懂美股</h1><p class="mute">每天一課，約 30 分鐘：文字講解、互動圖解、小測驗，再用模擬練習試手。全部課程可以按任何次序打開，學完的會打勾記錄。</p>
+ <div class="ring">已完成 <b>${d}</b> / ${L.length} 課</div><div class="bar"><i style="width:${d/L.length*100}%"></i></div>
+ <div class="row" style="margin-top:12px">${next?`<a class="btn" style="text-decoration:none" href="#lesson-${next.id}">${d?'繼續':'開始'}：${next.title}</a>`:'<span class="tag">第1、2階段已全部完成</span>'}<a class="btn g" style="text-decoration:none" href="#sim">模擬練習</a></div></div>
+ <div class="fig s" id="heroFig"><svg></svg></div></section>${WARN}
+ ${STAGES.map(st=>{const ls=L.filter(l=>l.st===st.n);const sd=ls.filter(l=>S.done[l.id]).length;
+  return `<div class="stage ${st.soon?'soon':''}"><div class="dot">${st.adv?'★':st.n}</div><h2 style="font-size:21px">${st.adv?'':'第'+st.n+'階段：'}${st.title}</h2>
+  ${st.soon?`<p class="mute small" style="margin:0">${st.adv?'學完第1至5階段後解鎖':'即將推出'}：${st.soon.join('、')}</p>`:`<p class="mute small" style="margin:0">${st.desc} · 完成 ${sd}/${ls.length}</p><div class="lessons">${ls.map(l=>{const i=lessonIdx(l.id),dn=S.done[l.id],u=unlocked(i);
+   return `<a class="les ${dn?'done':''} ${u?'':'lock'}" href="#lesson-${l.id}"><div class="st">${dn?'✓ 已完成 · 測驗 '+dn.s+'/'+dn.t:u?'可以開始 · 約30分鐘':'完成上一課後解鎖'}</div><b>${l.id} ${l.title}</b><div><span class="tag">${l.tr}</span></div></a>`}).join('')}</div>`}</div>`}).join('')}
+ <p class="foot">進度、持倉和日記${col?'已同步到你的帳戶':'保存在這部裝置的瀏覽器'}。第3至5階段會陸續加入。</p>`);
+ const hb=gen(5,[{n:20,d:-.004,v:.02},{n:15,d:.001,v:.015},{n:30,d:.006,v:.016}]);
+ fig($('#heroFig'),(s,W,H)=>candles(s,W,H,hb.slice(-Math.max(20,Math.min(65,Math.floor(W/9)))),{ma:[20],full:hb}))}
+
+function viewLesson(id){const i=lessonIdx(id);if(i<0)return viewMap();const l=L[i];
+ if(!unlocked(i)){page(`<div class="card"><h2>這一課未解鎖</h2><p>請先完成「${L[i-1].title}」。</p><a class="btn" style="text-decoration:none" href="#lesson-${L[i-1].id}">前往上一課</a></div>`);return}
+ const prev=L[i-1],nxt=L[i+1];
+ page(`<p class="small"><a href="#map" style="color:var(--pri)">← 學習地圖</a> · 第${l.st}階段 · <span class="tag">${l.tr}</span></p>
+ <h1>${l.title}</h1>${WARN}
+ <article class="card">${l.body}<div id="figHost"></div>${l.after||''}</article>
+ <div class="keys"><h3>重點卡</h3><ul>${l.keys.map(k=>`<li>${k}</li>`).join('')}</ul></div>
+ <section class="card" style="margin-top:18px"><h2>小測驗</h2><p class="mute small">答完全部題目就完成這一課。答錯會看到原因。</p><div id="quiz"></div><div id="qres"></div></section>
+ <div class="row" style="justify-content:space-between">${prev?`<a class="btn g" style="text-decoration:none" href="#lesson-${prev.id}">← ${prev.title}</a>`:'<span></span>'}${nxt?`<a class="btn ${S.done[l.id]?'':'g'}" id="nextBtn" style="text-decoration:none" href="#lesson-${nxt.id}">${nxt.title} →</a>`:''}</div>`);
+ if(l.fig)FIG[l.fig]($('#figHost'));
+ if(id==='1-2')clock();
+ const ans={};const qz=$('#quiz');
+ qz.innerHTML=l.quiz.map((q,qi)=>`<div class="q" data-q="${qi}"><b>${qi+1}. ${q.q}</b>${q.o.map((o,oi)=>`<button class="opt" data-o="${oi}">${o}</button>`).join('')}<div class="w"></div></div>`).join('');
+ qz.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const box=b.closest('.q'),qi=+box.dataset.q;if(qi in ans)return;const q=l.quiz[qi],oi=+b.dataset.o;ans[qi]=oi===q.a;
+  box.querySelectorAll('.opt').forEach(x=>{const k=+x.dataset.o;if(k===q.a)x.classList.add('ok');else if(k===oi)x.classList.add('no')});
+  box.querySelector('.w').innerHTML=`<div class="why">${ans[qi]?'答對了！':'答錯了。'}${q.w}</div>`;
+  if(Object.keys(ans).length===l.quiz.length){const sc=Object.values(ans).filter(Boolean).length;S.done[l.id]={s:sc,t:l.quiz.length,at:today()};save('done');
+   $('#qres').innerHTML=`<div class="soft"><b>完成！測驗 ${sc}/${l.quiz.length}。</b> ${sc===l.quiz.length?'全部答對，做得好。':'答錯的題目值得再看一次上面的解釋。'}${nxt?` 下一課是「${nxt.title}」。`:''}</div><button class="btn g" id="redo">重新作答</button>`;
+   const nb=$('#nextBtn');if(nb)nb.classList.remove('g');$('#redo').onclick=()=>viewLesson(id)}}}
+
+function clock(){const el=$('#clock');if(!el)return;const tick=()=>{if(!el.isConnected)return clearInterval(tm);
+ const ny=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'})),dw=ny.getDay(),m=ny.getHours()*60+ny.getMinutes();
+ const hk=new Date().toLocaleTimeString('zh-HK',{timeZone:'Asia/Hong_Kong',hour:'2-digit',minute:'2-digit',hour12:false});
+ const wk=dw>0&&dw<6;const st=!wk?'週末休市':m>=570&&m<960?'正常交易中':m>=240&&m<570?'盤前時段':m>=960&&m<1200?'盤後時段':'休市';
+ el.innerHTML=`<b>現在：</b>香港時間 ${hk}，紐約時間 ${String(ny.getHours()).padStart(2,'0')}:${String(ny.getMinutes()).padStart(2,'0')}，美股<b>${st}</b>。<span class="small mute">（未計美國公眾假期）</span>`};
+ const tm=setInterval(tick,30000);tick()}
+
+/* ---------- 模擬練習 ---------- */
+const SCN=[
+ {n:'上升趨勢中的回調',p:[{n:70,d:.004,v:.016},{n:12,d:-.006,v:.018},{n:30,d:.004,v:.016}],why:'強勢股在上升趨勢中回調到20天或50天均綫附近，常是較好的買點；但要設止損，以防趨勢逆轉。'},
+ {n:'橫行後帶量突破',p:[{n:25,d:.004,v:.015},{n:50,d:0,v:.014,vm:.8},{n:6,d:.014,v:.02,vm:2.4},{n:30,d:.003,v:.016}],why:'長時間橫行後放量升穿阻力，是趨勢交易者最常用的入市訊號之一。'},
+ {n:'假突破',p:[{n:30,d:.003,v:.015},{n:42,d:0,v:.014},{n:4,d:.008,v:.012,vm:.7},{n:26,d:-.008,v:.02,vm:1.5}],why:'升穿阻力時成交量沒有增加，之後跌回阻力下方。這就是為什麼突破要看成交量，而且必須止損。'},
+ {n:'跌勢中的反彈',p:[{n:40,d:.001,v:.016},{n:30,d:-.006,v:.02},{n:8,d:.007,v:.018},{n:30,d:-.006,v:.022}],why:'股價在下降的50天均綫之下，短暫反彈後繼續下跌。「覺得跌夠了」去撈底，是常見的虧損原因。'},
+ {n:'槓桿ETF的急跌',p:[{n:60,d:.006,v:.03},{n:8,d:-.012,v:.04,vm:1.6},{n:40,d:-.01,v:.05,vm:1.8}],why:'槓桿產品波幅大，升得快跌得也快。沒有止損的話，幾星期內可以虧掉一大半。'},
+ {n:'長期升勢中的震盪',p:[{n:80,d:.002,v:.012},{n:20,d:-.003,v:.016},{n:40,d:.0025,v:.012}],why:'像指數ETF這類長期向上的資產，短期震盪很正常。長線投資者的挑戰是不在震盪中恐慌賣出。'}];
+let G=null;
+function newGame(){const k=Math.floor(Math.random()*SCN.length),sc=SCN[k];const bars=gen(Math.floor(Math.random()*1e9),sc.p,20+Math.random()*180);
+ const start=Math.max(60,bars.length-40);G={k,bars,i:start,start,cash:10000,sh:0,avg:0,trades:[],stop:null,end:Math.min(bars.length,start+35)}}
+function viewSim(){if(!G)newGame();
+ page(`<h1>模擬練習</h1><p class="mute">你有 $10,000 虛擬資金。看圖判斷：買入、賣出，還是等待。每按一次「下一天」，就揭開新的一根K綫。結束時會公佈這段走勢的類型和要點。</p>${WARN}
+ <div class="card"><div class="row" style="justify-content:space-between"><div class="row" id="mas">${[10,20,50].map(m=>`<label class="row" style="gap:6px"><input type="checkbox" value="${m}" ${m!==10?'checked':''} style="width:20px;height:20px;accent-color:${MAC[m]}">${m}天</label>`).join('')}</div><span class="small mute" id="day"></span></div>
+ <div class="fig" style="min-height:360px" id="sf"><svg></svg></div>
+ <div class="g2" style="margin:10px 0"><div><div class="mute small">總資產</div><div class="stat" id="eq"></div></div><div><div class="mute small">持股</div><div class="stat" id="pos" style="font-size:22px"></div></div><div><div class="mute small">現價</div><div class="stat" id="px" style="font-size:22px"></div></div></div>
+ <div class="row"><button class="btn up" id="buy">買入（用一半現金）</button><button class="btn dn" id="sell">全部賣出</button><button class="btn" id="nx">下一天</button><button class="btn g" id="nx5">快進5天</button></div>
+ <label class="f" style="margin-top:12px;max-width:340px">止損價（可選，跌穿自動賣出）<input type="number" id="stop" step="0.01" inputmode="decimal" placeholder="例如 支撐位下方"></label>
+ <div id="end"></div></div>
+ <div class="card"><h3>做決定前問自己</h3><p class="small" style="margin:0">趨勢向上還是向下？股價在均綫之上嗎？附近有支撐或阻力嗎？成交量有沒有配合？如果錯了，在哪裏止損？</p></div>`);
+ const f=fig($('#sf'),(s,W,H)=>{const n=Math.max(30,Math.min(90,Math.floor(W/8)));const vis=G.bars.slice(0,G.i),show=vis.slice(-n);const ma=[...document.querySelectorAll('#mas input:checked')].map(x=>+x.value);
+  const marks=G.trades.map(t=>({i:t.i-(G.i-show.length),t:t.side==='買'?'買':'賣',c:t.side==='買'?css('--up'):css('--dn'),below:t.side==='買'})).filter(m=>m.i>=0);
+  candles(s,W,H,show,{ma,full:vis,vol:true,marks,lines:G.stop&&G.sh?[{y:G.stop,t:'止損',c:css('--dn')}]:[]})});
+ const px=()=>G.bars[G.i-1].c;
+ const ui=()=>{const p=px(),eq=G.cash+G.sh*p;$('#eq').textContent=money(eq);$('#eq').className='stat '+cls(eq-10000);
+  $('#pos').textContent=G.sh?`${G.sh} 股（成本 $${fmt(G.avg)}）`:'沒有持股';$('#px').textContent='$'+fmt(p);
+  $('#day').textContent=`第 ${G.i-G.start} / ${G.end-G.start} 天`;const over=G.i>=G.end;['buy','sell','nx','nx5'].forEach(k=>$('#'+k).disabled=over||(k==='buy'&&G.cash<p)||(k==='sell'&&!G.sh));f()};
+ const trade=(side,price,why)=>{if(side==='買'){const n=Math.floor(G.cash/2/price)||Math.floor(G.cash/price);if(!n)return;G.avg=(G.avg*G.sh+n*price)/(G.sh+n);G.sh+=n;G.cash-=n*price;G.trades.push({side,i:G.i-1,px:price,n})}
+  else{if(!G.sh)return;G.cash+=G.sh*price;G.trades.push({side,i:G.i-1,px:price,n:G.sh,pl:(price-G.avg)*G.sh,why});G.sh=0;G.avg=0}};
+ const step=k=>{for(let j=0;j<k&&G.i<G.end;j++){G.i++;const b=G.bars[G.i-1];if(G.sh&&G.stop&&b.l<=G.stop){trade('賣',Math.min(b.o,G.stop),'止損');}}if(G.i>=G.end)finish();ui()};
+ $('#stop').value=G.stop??'';$('#stop').onchange=e=>{const v=parseFloat(e.target.value);G.stop=v>0?v:null;f()};
+ $('#buy').onclick=()=>{trade('買',px());ui()};$('#sell').onclick=()=>{trade('賣',px(),'手動');ui()};
+ $('#nx').onclick=()=>step(1);$('#nx5').onclick=()=>step(5);
+ document.querySelectorAll('#mas input').forEach(x=>x.onchange=f);
+ function finish(){const p=px();if(G.sh)trade('賣',p,'結束平倉');const eq=G.cash,ret=(eq/10000-1)*100,bh=(p/G.bars[G.start-1].c-1)*100,sc=SCN[G.k];
+  const closed=G.trades.filter(t=>t.side==='賣'),wins=closed.filter(t=>t.pl>0).length;
+  $('#end').innerHTML=`<div class="soft" style="margin-top:14px"><h3>結果：${pct(ret)}（${money(eq-10000)}）</h3><p style="margin:0">同期一直持有的回報：${pct(bh)}。完成 ${closed.length} 次賣出，其中 ${wins} 次賺錢。</p><p style="margin:.5em 0 0"><b>這段走勢的類型：${sc.n}。</b>${sc.why}</p>
+  <div class="row" style="margin-top:10px"><button class="btn" id="again">再玩一局</button>${closed.length?'<button class="btn g" id="tolog">記錄到交易日記</button>':''}</div></div>`;
+  $('#again').onclick=()=>{newGame();viewSim()};
+  const tl=$('#tolog');if(tl)tl.onclick=()=>{closed.forEach((t,j)=>{const buy=G.trades.filter(x=>x.side==='買'&&x.i<=t.i);const e={id:Date.now().toString(36)+j,date:today(),tk:'模擬:'+sc.n,mode:'模擬',side:'做多',entry:+(buy.length?buy.reduce((a,x)=>a+x.px*x.n,0)/buy.reduce((a,x)=>a+x.n,0):t.px).toFixed(2),exit:+t.px.toFixed(2),qty:t.n,stop:G.stop||'',reason:'模擬練習',emo:'平靜',note:t.why||''};S.journal.push(e);saveEntry(e)});tl.textContent='已記錄';tl.disabled=true}}
+ if(G.i>=G.end)finish();ui()}
+
+/* ---------- 我的持倉 ---------- */
+function viewHold(){page(`<h1>我的持倉復盤</h1><p class="mute">用你自己的組合，練習看清楚風險。輸入現價（可從券商App查看），計算會自動更新。這裏只作學習分析，不是買賣建議。</p>${WARN}
+ <div class="card"><div class="scroll"><table class="stack" id="ht"></table></div><div class="row" style="margin-top:10px"><button class="btn g" id="addh">新增一行</button></div></div>
+ <div class="card" id="hsum"></div>
+ <div class="card"><h2>壓力測試：如果某天大跌</h2><p class="small mute">槓桿ETF按每日倍數粗略估算（TQQQ ≈ 3 × 納指100，TSLL ≈ 2 × TSLA），只計單日，不包括其他因素。</p>
+ <div class="g2">${[['qqq','納指100 單日',-5],['tsla','TSLA 單日',-8],['nvda','NVDA 單日',-8],['spx','標普500 單日',-3]].map(([k,n,v])=>`<label class="f">${n}：<b id="v_${k}">${v}%</b><input type="range" id="s_${k}" min="-20" max="10" value="${v}"></label>`).join('')}</div><div id="stress" class="soft"></div></div>
+ <div class="card"><h2>從持倉學到什麼</h2>
+ <p><b>1. 集中在科技和槓桿。</b>TQQQ、TSLL 和 NVDA 都和美國科技股同向，表面上有四隻，實際上很多時一起升、一起跌。</p>
+ <p><b>2. 槓桿ETF不適合當長線儲蓄。</b>第1-4課提過波動損耗：2022年 TQQQ 全年約 -79%。如果持有槓桿ETF，專業做法是當作短線交易，預先定好止損和最大虧損金額。</p>
+ <p><b>3. 先問自己三條問題：</b>每隻當初買入的理由是什麼？如果它明天跌 30%，你會怎樣做？這筆錢多久不會用到？</p>
+ <p><b>4. 下一步可以做的：</b>為每一隻持倉，在「交易日記」寫下買入理由和止損位；新的買入先用「下單前檢查」。</p></div>`);
+ const ht=$('#ht');
+ const draw=()=>{let rows=S.holdings.map((h,i)=>{const c=h.qty*h.cost,px=parseFloat(h.px),v=px>0?h.qty*px:null,pl=v!=null?v-c:null;
+  return `<tr data-i="${i}"><td><input data-k="tk" value="${esc(h.tk)}" style="width:6em" aria-label="代號"></td><td><select data-k="lev" aria-label="槓桿">${[1,2,3].map(x=>`<option value="${x}" ${+h.lev===x?'selected':''}>${x===1?'無槓桿':x+'倍'}</option>`).join('')}</select></td><td class="n"><input data-k="qty" type="number" inputmode="decimal" value="${esc(h.qty)}" style="width:6em" aria-label="股數"></td><td class="n"><input data-k="cost" type="number" step="0.01" inputmode="decimal" value="${esc(h.cost)}" style="width:6em" aria-label="成本"></td><td class="n"><input data-k="px" type="number" step="0.01" inputmode="decimal" value="${esc(h.px)}" placeholder="輸入" style="width:6em" aria-label="現價"></td><td class="n">${money(c)}</td><td class="n ${cls(pl)}">${pl==null?'–':money(pl)+' ('+pct(pl/c*100)+')'}</td><td><button class="btn g" data-del="${i}" aria-label="刪除" style="min-height:36px;padding:4px 10px">刪除</button></td></tr>`}).join('');
+  ht.innerHTML=`<thead><tr><th>代號</th><th>槓桿</th><th class="n">股數</th><th class="n">成本/股</th><th class="n">現價</th><th class="n">成本總額</th><th class="n">盈虧</th><th></th></tr></thead><tbody>${rows}</tbody>`;
+  ht.querySelectorAll('input,select').forEach(x=>x.onchange=e=>{const i=+e.target.closest('tr').dataset.i,k=e.target.dataset.k;let v=e.target.value;if(k!=='tk'&&k!=='px')v=parseFloat(v)||0;S.holdings[i][k]=v;save('holdings');draw()});
+  ht.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.holdings.splice(+b.dataset.del,1);save('holdings');draw()});
+  summary();stress()};
+ const val=h=>{const p=parseFloat(h.px);return h.qty*(p>0?p:h.cost)};
+ function summary(){const tot=S.holdings.reduce((a,h)=>a+val(h),0)||1,lev=S.holdings.filter(h=>h.lev>1).reduce((a,h)=>a+val(h),0),hasPx=S.holdings.some(h=>parseFloat(h.px)>0);
+  const cols=['--acc','--pri','--up','--mute','--dn'];
+  $('#hsum').innerHTML=`<h2>組合分佈</h2><p class="small mute">${hasPx?'按現價計算（未輸入現價的用成本）':'按成本計算，輸入現價後會更新'}</p>
+  <div class="bar" style="height:28px;display:flex">${S.holdings.map((h,i)=>`<i style="width:${val(h)/tot*100}%;background:var(${cols[i%5]});border-radius:0"></i>`).join('')}</div>
+  <div class="row small">${S.holdings.map((h,i)=>`<span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(${cols[i%5]})"></span> ${esc(h.tk)} ${fmt(val(h)/tot*100,0)}%</span>`).join('')}</div>
+  <div class="g2" style="margin-top:14px"><div><div class="mute small">總值</div><div class="stat">${money(tot)}</div></div><div><div class="mute small">槓桿產品佔比</div><div class="stat ${lev/tot>.3?'neg':''}">${fmt(lev/tot*100,0)}%</div></div></div>
+  ${lev/tot>.3?`<p class="soft" style="margin-bottom:0">槓桿產品佔組合超過三成。這代表市場一次普通的下跌，對你的影響會被放大。用下面的壓力測試看看。</p>`:''}`}
+ function stress(){const g=k=>+$('#s_'+k).value;['qqq','tsla','nvda','spx'].forEach(k=>$('#v_'+k).textContent=g(k)+'%');
+  const mv=h=>{const t=String(h.tk).toUpperCase();if(t==='TQQQ')return 3*g('qqq');if(t==='TSLL')return 2*g('tsla');if(t==='TSLA')return g('tsla');if(t==='NVDA')return g('nvda');if(t==='QQQ')return g('qqq');if(['VOO','SPY','IVV'].includes(t))return g('spx');return h.lev*g('qqq')};
+  let tot=0,loss=0;const rows=S.holdings.map(h=>{const v=val(h),m=Math.max(-100,mv(h));tot+=v;loss+=v*m/100;return `<tr><td>${esc(h.tk)}</td><td class="n ${cls(m)}">${pct(m)}</td><td class="n ${cls(m)}">${money(v*m/100)}</td></tr>`}).join('');
+  $('#stress').innerHTML=`<table><thead><tr><th>持倉</th><th class="n">估計變動</th><th class="n">金額</th></tr></thead><tbody>${rows}<tr><td><b>合計</b></td><td class="n ${cls(loss)}"><b>${pct(loss/(tot||1)*100)}</b></td><td class="n ${cls(loss)}"><b>${money(loss)}</b></td></tr></tbody></table>`}
+ ['qqq','tsla','nvda','spx'].forEach(k=>$('#s_'+k).oninput=stress);
+ $('#addh').onclick=()=>{S.holdings.push({tk:'',lev:1,qty:0,cost:0,px:''});save('holdings');draw()};draw()}
+
+/* ---------- 交易日記 ---------- */
+function viewJournal(){page(`<h1>交易日記</h1><p class="mute">每筆交易都記下理由、止損和當時的心情。一段時間後回看，你會發現自己的習慣和常犯的錯誤。模擬練習的交易也可以記錄。</p>${WARN}
+ <div class="card" id="jstat"></div>
+ <form class="card" id="jf"><h2>新增記錄</h2><div class="g2">
+ <label class="f">日期<input name="date" type="date" value="${today()}" required></label>
+ <label class="f">代號<input name="tk" required placeholder="例如 NVDA"></label>
+ <label class="f">類型<select name="mode"><option>真實</option><option>模擬</option></select></label>
+ <label class="f">方向<select name="side"><option>做多</option><option>做空</option></select></label>
+ <label class="f">入市價<input name="entry" type="number" step="0.01" inputmode="decimal" required></label>
+ <label class="f">止損價<input name="stop" type="number" step="0.01" inputmode="decimal"></label>
+ <label class="f">股數<input name="qty" type="number" step="any" inputmode="decimal" required></label>
+ <label class="f">出市價（未平倉留空）<input name="exit" type="number" step="0.01" inputmode="decimal"></label>
+ <label class="f">當時心情<select name="emo">${['平靜','興奮','害怕錯過','想翻本','焦慮','跟風'].map(x=>`<option>${x}</option>`).join('')}</select></label></div>
+ <label class="f" style="margin-top:10px">買入理由<textarea name="reason" rows="2" placeholder="例如：帶量突破 $80 阻力，股價在50天均綫之上"></textarea></label>
+ <label class="f" style="margin-top:10px">檢討 / 學到什麼<textarea name="note" rows="2"></textarea></label>
+ <div class="row" style="margin-top:12px"><button class="btn" type="submit">保存記錄</button></div></form>
+ <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">全部記錄</h2><button class="btn g" id="copy">複製為表格（CSV）</button></div><div class="scroll" id="jl"></div></div>`);
+ const pl=e=>e.exit===''||e.exit==null?null:(e.side==='做空'?-1:1)*(e.exit-e.entry)*e.qty;
+ const draw=()=>{const J=[...S.journal].sort((a,b)=>String(b.date).localeCompare(String(a.date)));const cl=J.filter(e=>pl(e)!=null),w=cl.filter(e=>pl(e)>0),lo=cl.filter(e=>pl(e)<0);
+  const sum=a=>a.reduce((x,e)=>x+pl(e),0),aw=w.length?sum(w)/w.length:0,al=lo.length?sum(lo)/lo.length:0,ns=J.filter(e=>!e.stop).length;
+  $('#jstat').innerHTML=`<div class="g2"><div><div class="mute small">已平倉</div><div class="stat">${cl.length}</div></div><div><div class="mute small">勝率</div><div class="stat">${cl.length?fmt(w.length/cl.length*100,0)+'%':'–'}</div></div><div><div class="mute small">平均賺</div><div class="stat pos">${w.length?money(aw):'–'}</div></div><div><div class="mute small">平均虧</div><div class="stat neg">${lo.length?money(al):'–'}</div></div><div><div class="mute small">總盈虧</div><div class="stat ${cls(sum(cl))}">${cl.length?money(sum(cl)):'–'}</div></div></div>
+  ${cl.length>=3&&lo.length&&Math.abs(al)>aw?`<p class="soft" style="margin-bottom:0">平均虧損大於平均賺錢。常見原因是止損太遲、賺少少就走。試試讓贏的交易跑久一點，虧損按計劃早點離場。</p>`:''}${ns?`<p class="small mute" style="margin-bottom:0">有 ${ns} 筆記錄沒有填止損價。每筆交易都應該有止損。</p>`:''}`;
+  $('#jl').innerHTML=J.length?`<table class="stack"><thead><tr><th>日期</th><th>代號</th><th>類型</th><th class="n">入市</th><th class="n">止損</th><th class="n">出市</th><th class="n">股數</th><th class="n">盈虧</th><th>心情</th><th>理由 / 檢討</th><th></th></tr></thead><tbody>${J.map(e=>{const p=pl(e);return `<tr><td>${esc(e.date)}</td><td><b>${esc(e.tk)}</b> ${esc(e.side)}</td><td>${esc(e.mode)}</td><td class="n">${fmt(+e.entry)}</td><td class="n">${e.stop?fmt(+e.stop):'未設'}</td><td class="n">${p==null?'持有中':fmt(+e.exit)}</td><td class="n">${esc(e.qty)}</td><td class="n ${cls(p)}">${p==null?'–':money(p)}</td><td>${esc(e.emo)}</td><td class="small">${esc(e.reason)}${e.note?'<br><span class="mute">'+esc(e.note)+'</span>':''}</td><td><button class="btn g" data-del="${esc(e.id)}" style="min-height:36px;padding:4px 10px">刪除</button></td></tr>`}).join('')}</tbody></table>`:'<p class="mute">還沒有記錄。第一筆可以是你現有的持倉：寫下當初買入的理由和止損位。</p>';
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const i=S.journal.findIndex(e=>e.id===b.dataset.del);if(i<0)return;const [e]=S.journal.splice(i,1);saveEntry(e,true);draw()})};
+ $('#jf').onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));['entry','stop','qty'].forEach(k=>d[k]=d[k]===''?'':+d[k]);d.exit=d.exit===''?'':+d.exit;d.id=Date.now().toString(36);S.journal.push(d);saveEntry(d);ev.target.reset();ev.target.date.value=today();draw()};
+ $('#copy').onclick=async e=>{const h=['日期','代號','方向','類型','入市','止損','出市','股數','心情','理由','檢討'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv=[h.join(','),...S.journal.map(x=>[x.date,x.tk,x.side,x.mode,x.entry,x.stop,x.exit,x.qty,x.emo,x.reason,x.note].map(q).join(','))].join('\n');try{await navigator.clipboard.writeText(csv);e.target.textContent='已複製'}catch(err){e.target.textContent='未能複製'}};
+ draw()}
+
+/* ---------- 下單前檢查 ---------- */
+const CHK=['我能用一句話說出買入理由（不是「聽人講」或「怕錯過」）','我已決定止損價，並會在落單時同時設定','這筆交易如果止損，虧損不超過總資金的 1%','我知道這是長線投資還是短線交易，並會按該規則處理','我沒有在虧損後急於「翻本」，也不是因為興奮或害怕','我已查看是否臨近財報或重大消息','如果是槓桿產品，我清楚它的每日重設和波動損耗'];
+function viewCheck(){const c=S.check;page(`<h1>下單前檢查</h1><p class="mute">每次落單前花兩分鐘。全部打勾，再用計算機決定買多少股。</p>${WARN}
+ <div class="card chk"><h2>七條問題</h2>${CHK.map((q,i)=>`<label><input type="checkbox" data-i="${i}"><span>${q}</span></label>`).join('')}<p id="ck" class="soft" style="margin-bottom:0"></p></div>
+ <div class="card"><h2>倉位計算機</h2><p class="small mute">先決定「最多願意虧多少」，再倒推可以買多少股。專業交易者通常每筆只虧總資金 0.3% 至 1%。</p>
+ <div class="g2"><label class="f">總資金（美元）<input id="ca" type="number" inputmode="decimal" value="${esc(c.acct||15000)}"></label><label class="f">每筆最多虧（%）<input id="cr" type="number" step="0.1" inputmode="decimal" value="${esc(c.risk||0.5)}"></label><label class="f">入市價<input id="ce" type="number" step="0.01" inputmode="decimal" value="${esc(c.entry||'')}" placeholder="例如 100"></label><label class="f">止損價<input id="cs" type="number" step="0.01" inputmode="decimal" value="${esc(c.stop||'')}" placeholder="例如 94"></label></div>
+ <div id="cres" class="soft"></div></div>`);
+ const ck=()=>{const n=document.querySelectorAll('.chk input:checked').length;$('#ck').innerHTML=n===CHK.length?'<b class="pos">全部通過。</b>按計劃落單，並同時設定止損。':`已完成 ${n}/${CHK.length}。<b>未全部打勾前，建議不要落單。</b>`};
+ document.querySelectorAll('.chk input').forEach(x=>x.onchange=ck);ck();
+ const calc=()=>{const a=+$('#ca').value,r=+$('#cr').value,e=+$('#ce').value,s=+$('#cs').value;S.check={acct:a,risk:r,entry:e||'',stop:s||''};save('check');
+  if(!(a>0&&r>0&&e>0&&s>0)){$('#cres').textContent='輸入入市價和止損價後計算。';return}
+  if(s>=e){$('#cres').textContent='做多時止損價要低於入市價。';return}
+  const risk$=a*r/100,per=e-s,sh=Math.floor(risk$/per),pos=sh*e;
+  $('#cres').innerHTML=`<div class="g2"><div><div class="mute small">最多虧</div><div class="stat neg">${money(risk$)}</div></div><div><div class="mute small">可買股數</div><div class="stat">${sh}</div></div><div><div class="mute small">投入金額</div><div class="stat">${money(pos)}</div></div><div><div class="mute small">佔總資金</div><div class="stat">${fmt(pos/a*100,0)}%</div></div></div>
+  <p style="margin-bottom:0">每股風險 $${fmt(per)}（${fmt(per/e*100,1)}%）。${pos>a?'計算出的金額超過總資金，代表止損太近或風險設定太高，請重新檢查。':pos/a>.25?'這筆佔總資金超過 25%，倉位偏集中。':''}${r>1?' 每筆虧損超過 1% 屬於偏高。':''}</p>`};
+ ['ca','cr','ce','cs'].forEach(k=>$('#'+k).oninput=calc);calc()}
+
+/* ---------- 術語字典頁 ---------- */
+function viewGloss(){page(`<h1>術語字典</h1><p class="mute">課文裏藍色虛綫的詞，點一下就會顯示解釋。這裏是全部術語。</p>
+ <label class="f" style="max-width:420px">搜尋<input id="gs" type="search" placeholder="例如 止損、ETF"></label><div id="gl" class="card" style="margin-top:14px"></div>`);
+ const d=()=>{const q=$('#gs').value.trim().toLowerCase();const r=Object.entries(GL).filter(([k,v])=>!q||k.toLowerCase().includes(q)||v.includes(q));
+  $('#gl').innerHTML=r.length?r.map(([k,v])=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(k)}</b><div class="mute">${esc(v)}</div></div>`).join(''):'<p class="mute">找不到這個詞。</p>'};
+ $('#gs').oninput=d;d()}
+
+/* ---------- 路由 ---------- */
+function route(){const h=location.hash.slice(1)||'map';
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h||(h.startsWith('lesson-')&&a.getAttribute('href')==='#map')));
+ if(h.startsWith('lesson-'))viewLesson(h.slice(7));else({sim:viewSim,holdings:viewHold,journal:viewJournal,check:viewCheck,glossary:viewGloss}[h]||viewMap)()}
+addEventListener('hashchange',route);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{syncThemeBtn();redrawAll()});
+route();
+}
+</script>
+</body>
+</html>
